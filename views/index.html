@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Compiler - Domain Specific Language & Financial Analysis Engine</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Main Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-section">
+                <div class="brand-logo">∑</div>
+                <div class="brand-title">
+                    <h1>Personal Finance Compiler</h1>
+                    <span class="brand-badge">DSL v2.1 • Academic Compiler Pipeline</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="header-stats-pill">
+                    <span class="label">Live Balance:</span>
+                    <strong id="headerBalance">Rs. 0</strong>
+                </div>
+                <div class="header-stats-pill">
+                    <span class="label">Health:</span>
+                    <span id="headerHealth" class="health-badge health-new">Loading...</span>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btnLoadDemo" title="Load realistic university demo data">
+                    📥 Load Demo Data
+                </button>
+                <button class="btn btn-outline btn-sm" id="btnResetData" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);" title="Reset all records to empty">
+                    🔄 Reset Data
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- App Navigation Tabs -->
+    <nav class="app-nav-bar">
+        <div class="nav-container">
+            <button class="nav-tab-btn active" data-tab="tab-dashboard">
+                📊 Dashboard
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-compiler">
+                ⚡ Compiler Workspace <span class="badge-pill">Core IDE</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-income-expenses">
+                💳 Income & Expenses
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-budgets">
+                🎯 Budgets
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-savings">
+                💰 Savings Goals
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-debts">
+                📑 Debts & Recurring
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-alerts">
+                🔔 Alert History <span class="badge-pill" id="navAlertCount">0</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="tab-guide">
+                📖 Language Guide
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Body -->
+    <main class="main-wrapper">
+
+        <!-- First-Time User Onboarding Guide -->
+        <section class="onboarding-banner" id="onboardingBanner">
+            <div class="onboarding-header">
+                <div>
+                    <h2>🚀 Welcome to Personal Finance Compiler</h2>
+                    <p>A dual-system platform combining real Personal Finance Management with a formal Domain-Specific Language (DSL) Compiler.</p>
+                </div>
+                <button class="dismiss-btn" id="dismissOnboarding" title="Dismiss Guide">✕</button>
+            </div>
+            <div class="onboarding-steps">
+                <div class="step-card" onclick="switchTab('tab-income-expenses')">
+                    <span class="step-num">1</span>
+                    <h4>Add Income</h4>
+                    <p>Record your salary, freelance or business revenue streams.</p>
+                </div>
+                <div class="step-card" onclick="switchTab('tab-income-expenses')">
+                    <span class="step-num">2</span>
+                    <h4>Record Expenses</h4>
+                    <p>Log housing, groceries, utilities and everyday spending.</p>
+                </div>
+                <div class="step-card" onclick="switchTab('tab-budgets')">
+                    <span class="step-num">3</span>
+                    <h4>Set Monthly Budget</h4>
+                    <p>Assign category budgets and track utilization automatically.</p>
+                </div>
+                <div class="step-card" onclick="switchTab('tab-dashboard')">
+                    <span class="step-num">4</span>
+                    <h4>View Health Summary</h4>
+                    <p>Inspect net balance, savings rate, and financial status.</p>
+                </div>
+                <div class="step-card" onclick="switchTab('tab-compiler')">
+                    <span class="step-num">5</span>
+                    <h4>Write Financial Rules</h4>
+                    <p>Author rules like <code>IF balance > 50000 THEN alert "Good Savings"</code>.</p>
+                </div>
+                <div class="step-card" onclick="switchTab('tab-compiler')">
+                    <span class="step-num">6</span>
+                    <h4>Compile & Evaluate</h4>
+                    <p>Inspect Tokens, AST, Symbol Table, TAC, and live evaluation!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 1: DASHBOARD
+             ================================================================= -->
+        <div class="tab-pane active" id="tab-dashboard">
+            <!-- 4 Metric Cards -->
+            <div class="summary-grid">
+                <div class="stat-card income-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Income</span>
+                        <div class="stat-icon">💵</div>
+                    </div>
+                    <div class="stat-amount" id="dashTotalIncome">Rs. 0</div>
+                    <div class="stat-meta">From <span id="dashIncomeCount">0</span> recorded sources</div>
+                </div>
+
+                <div class="stat-card expense-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Expenses</span>
+                        <div class="stat-icon">💳</div>
+                    </div>
+                    <div class="stat-amount" id="dashTotalExpenses">Rs. 0</div>
+                    <div class="stat-meta">From <span id="dashExpenseCount">0</span> recorded transactions</div>
+                </div>
+
+                <div class="stat-card balance-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Current Balance</span>
+                        <div class="stat-icon">🏦</div>
+                    </div>
+                    <div class="stat-amount" id="dashBalance">Rs. 0</div>
+                    <div class="stat-meta">Net disposable financial reserve</div>
+                </div>
+
+                <div class="stat-card health-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Financial Health</span>
+                        <div class="stat-icon">❤️</div>
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <span id="dashHealthBadge" class="health-badge health-healthy">Healthy</span>
+                        <span style="font-size: 13px; font-weight: 700; margin-left: 8px;" id="dashHealthScore">Score: 85/100</span>
+                    </div>
+                    <div class="stat-meta" id="dashHealthReason">Strong balance surplus and healthy savings rate.</div>
+                </div>
+            </div>
+
+            <!-- Health & Utilization Meters -->
+            <div class="grid-2">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>📈 Savings & Budget Utilization</h2>
+                        <span class="badge badge-info">Real Database Metrics</span>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600;">
+                            <span>Net Savings Rate</span>
+                            <span id="dashSavingsRate">0%</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-success" id="dashSavingsRateBar" style="width: 0%;"></div>
+                        </div>
+                        <small style="color: var(--text-muted);">Portion of total income retained as disposable balance</small>
+                    </div>
+
+                    <div>
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600;">
+                            <span>Budget Utilization</span>
+                            <span id="dashBudgetUtil">0%</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-primary" id="dashBudgetUtilBar" style="width: 0%;"></div>
+                        </div>
+                        <small style="color: var(--text-muted);">Expenses compared against total allocated budget limits</small>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>🥧 Spending Breakdown by Category</h2>
+                        <button class="btn btn-outline btn-sm" onclick="switchTab('tab-income-expenses')">View All Expenses</button>
+                    </div>
+                    <div id="dashCategoryList">
+                        <div class="empty-state">
+                            <p>No expense categories recorded yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Quick Evaluation Grid -->
+            <div class="grid-2">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>📜 Recent Transactions</h2>
+                        <button class="btn btn-primary btn-sm" onclick="switchTab('tab-income-expenses')">+ Add Transaction</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="dashRecentTable">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Category/Source</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="4" class="empty-state">No transactions yet. Click "+ Add Transaction" or "Load Demo Data".</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>🔔 Recent Triggered Alerts</h2>
+                        <button class="btn btn-outline btn-sm" onclick="switchTab('tab-alerts')">Full History</button>
+                    </div>
+                    <div id="dashRecentAlerts">
+                        <div class="empty-state">
+                            <p>No recent rule alerts triggered yet. Write and compile a rule in the Compiler Workspace!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             TAB 2: COMPILER WORKSPACE (THE HERO FEATURE)
+             ================================================================= -->
+        <div class="tab-pane" id="tab-compiler" style="display: none;">
+            <div class="panel-header">
+                <div>
+                    <h2>⚡ Financial Rule Compiler Workspace</h2>
+                    <p>Enter financial rules in our domain-specific language. The compiler processes your code through 5 authentic compilation phases and evaluates it against live database records.</p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary btn-sm" id="btnExplainDemo" title="Show guided tour">
+                        💡 How it Works
+                    </button>
+                </div>
+            </div>
+
+            <div class="compiler-workspace-grid">
+                <!-- Left Sidebar: Cheatsheet, Presets, Variables -->
+                <div class="workspace-sidebar">
+                    <!-- Presets -->
+                    <div class="sidebar-card">
+                        <h3>📚 Rule Presets</h3>
+                        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">Click any preset to load it directly into the editor:</p>
+                        <div class="preset-list">
+                            <div class="preset-btn" data-rule='IF balance > 50000 THEN alert "Good Savings"'>
+                                <div class="preset-title">
+                                    <span>Good Savings Check</span>
+                                    <span class="badge badge-success">TRUE</span>
+                                </div>
+                                <div class="preset-code">IF balance > 50000 THEN alert "Good Savings"</div>
+                            </div>
+
+                            <div class="preset-btn" data-rule='IF expense > 100000 THEN alert "High Spending"'>
+                                <div class="preset-title">
+                                    <span>High Spending Warning</span>
+                                    <span class="badge badge-neutral">FALSE</span>
+                                </div>
+                                <div class="preset-code">IF expense > 100000 THEN alert "High Spending"</div>
+                            </div>
+
+                            <div class="preset-btn" data-rule='IF income > 100000 AND balance > 50000 THEN alert "High Income and Strong Savings"'>
+                                <div class="preset-title">
+                                    <span>Compound Health Check</span>
+                                    <span class="badge badge-success">TRUE</span>
+                                </div>
+                                <div class="preset-code">IF income > 100000 AND balance > 50000...</div>
+                            </div>
+
+                            <div class="preset-btn" data-rule='IF expense > budget THEN alert "Budget Exceeded"'>
+                                <div class="preset-title">
+                                    <span>Budget Overrun</span>
+                                    <span class="badge badge-warning">BUDGET</span>
+                                </div>
+                                <div class="preset-code">IF expense > budget THEN alert "Budget Exceeded"</div>
+                            </div>
+
+                            <div class="preset-btn" data-rule='IF balance > THEN alert "Syntax Error Demo"'>
+                                <div class="preset-title">
+                                    <span>Syntax Error Demo</span>
+                                    <span class="badge badge-danger">ERROR</span>
+                                </div>
+                                <div class="preset-code">IF balance > THEN alert "Syntax Error"</div>
+                            </div>
+
+                            <div class="preset-btn" data-rule='IF crypto > 500 THEN alert "Semantic Error Demo"'>
+                                <div class="preset-title">
+                                    <span>Semantic Error Demo</span>
+                                    <span class="badge badge-danger">ERROR</span>
+                                </div>
+                                <div class="preset-code">IF crypto > 500 THEN alert "Unknown Var"</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Variables Cheatsheet -->
+                    <div class="sidebar-card">
+                        <h3>💰 Financial Variables</h3>
+                        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">Click to insert into editor at cursor:</p>
+                        <div class="variable-pills">
+                            <span class="var-pill" data-var="balance" title="Net disposable balance">balance</span>
+                            <span class="var-pill" data-var="income" title="Total revenue">income</span>
+                            <span class="var-pill" data-var="expense" title="Total spending">expense</span>
+                            <span class="var-pill" data-var="budget" title="Allocated budget limit">budget</span>
+                            <span class="var-pill" data-var="current" title="Current savings amount">current</span>
+                            <span class="var-pill" data-var="target" title="Savings target">target</span>
+                            <span class="var-pill" data-var="recurring" title="Recurring charge">recurring</span>
+                            <span class="var-pill" data-var="debt" title="Outstanding debt">debt</span>
+                        </div>
+                    </div>
+
+                    <!-- Operators -->
+                    <div class="sidebar-card">
+                        <h3>⚙️ Operators</h3>
+                        <div class="variable-pills" style="margin-bottom: 8px;">
+                            <span class="op-pill" data-op=">">&gt;</span>
+                            <span class="op-pill" data-op="<">&lt;</span>
+                            <span class="op-pill" data-op=">=">&gt;=</span>
+                            <span class="op-pill" data-op="<=">&lt;=</span>
+                            <span class="op-pill" data-op="==">==</span>
+                            <span class="op-pill" data-op="!=">!=</span>
+                        </div>
+                        <div class="variable-pills">
+                            <span class="op-pill" data-op="AND">AND</span>
+                            <span class="op-pill" data-op="OR">OR</span>
+                            <span class="op-pill" data-op="NOT">NOT</span>
+                        </div>
+                    </div>
+
+                    <!-- Saved Rules -->
+                    <div class="sidebar-card">
+                        <h3>💾 Saved Rules (<span id="savedRulesCount">0</span>)</h3>
+                        <div id="compilerSavedRulesList" style="max-height: 200px; overflow-y: auto;">
+                            <p style="font-size: 12px; color: var(--text-muted);">Loading saved rules...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center & Results Column -->
+                <div>
+                    <!-- Editor Box -->
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <div class="editor-title">
+                                <span>📄 rule.dsl</span>
+                                <span style="color: #64748b;">— Financial DSL Editor</span>
+                            </div>
+                            <div class="editor-actions">
+                                <button class="btn btn-outline btn-sm" id="btnSaveRule" style="color: #94a3b8; border-color: #334155;">
+                                    💾 Save Rule
+                                </button>
+                                <button class="btn btn-outline btn-sm" id="btnClearEditor" style="color: #94a3b8; border-color: #334155;">
+                                    🗑️ Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea
+                            id="compilerInput"
+                            class="rule-textarea"
+                            rows="3"
+                            placeholder='Enter rule, e.g.: IF balance > 50000 THEN alert "Good Savings"'
+                            spellcheck="false"
+                        >IF balance > 50000 THEN alert "Good Savings"</textarea>
+
+                        <div class="editor-footer">
+                            <span class="shortcut-hint">Tip: Press <strong>Ctrl + Enter</strong> to compile</span>
+                            <button class="btn btn-primary btn-lg" id="btnCompile">
+                                🚀 Compile & Evaluate
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 5-Phase Compiler Stepper -->
+                    <div class="compiler-pipeline">
+                        <div class="pipeline-step" id="step-lexical">
+                            <span class="step-number">1</span>
+                            <h4>Lexical Analysis</h4>
+                            <p>Tokenizer & Pos</p>
+                        </div>
+                        <div class="pipeline-step" id="step-syntax">
+                            <span class="step-number">2</span>
+                            <h4>Syntax Analysis</h4>
+                            <p>Parser & AST</p>
+                        </div>
+                        <div class="pipeline-step" id="step-semantic">
+                            <span class="step-number">3</span>
+                            <h4>Semantic Analysis</h4>
+                            <p>Symbol Table</p>
+                        </div>
+                        <div class="pipeline-step" id="step-tac">
+                            <span class="step-number">4</span>
+                            <h4>Intermediate Code</h4>
+                            <p>Three Address Code</p>
+                        </div>
+                        <div class="pipeline-step" id="step-eval">
+                            <span class="step-number">5</span>
+                            <h4>Evaluation</h4>
+                            <p>Live DB Execution</p>
+                        </div>
+                    </div>
+
+                    <!-- Compilation Status Banner -->
+                    <div id="compilerStatusBanner" style="display: none; margin-bottom: 20px;"></div>
+
+                    <!-- Compiler Results Tabs -->
+                    <div class="results-container">
+                        <div class="results-tabs">
+                            <button class="result-tab-btn active" data-pane="pane-evaluation">
+                                🎯 Live Evaluation Result
+                            </button>
+                            <button class="result-tab-btn" data-pane="pane-tokens">
+                                🏷️ Tokens (Lexer)
+                            </button>
+                            <button class="result-tab-btn" data-pane="pane-ast">
+                                🌳 Abstract Syntax Tree
+                            </button>
+                            <button class="result-tab-btn" data-pane="pane-symbols">
+                                📋 Symbol Table
+                            </button>
+                            <button class="result-tab-btn" data-pane="pane-tac">
+                                🔢 Three Address Code (TAC)
+                            </button>
+                            <button class="result-tab-btn" data-pane="pane-learn">
+                                🎓 Interactive Learn Mode
+                            </button>
+                        </div>
+
+                        <!-- Pane 1: Evaluation Result Hero -->
+                        <div class="results-pane active" id="pane-evaluation">
+                            <div id="evaluationCardWrapper">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">⚡</div>
+                                    <h3>Awaiting Compilation</h3>
+                                    <p>Click "Compile & Evaluate" to run your rule through the pipeline against real financial numbers.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pane 2: Tokens Table -->
+                        <div class="results-pane" id="pane-tokens">
+                            <div class="panel-header" style="border: none; padding-bottom: 0;">
+                                <div>
+                                    <h4 style="font-size: 14px; font-weight: 700;">Lexical Analysis: Token Stream</h4>
+                                    <p>Atomic tokens identified from the source rule with character positions.</p>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table" id="tokensTable">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Lexeme</th>
+                                            <th>Token Type</th>
+                                            <th>Line : Column</th>
+                                            <th>Offset Range</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="5" class="empty-state">No tokens generated yet.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Pane 3: AST -->
+                        <div class="results-pane" id="pane-ast">
+                            <div class="panel-header" style="border: none; padding-bottom: 0;">
+                                <div>
+                                    <h4 style="font-size: 14px; font-weight: 700;">Syntax Analysis: Abstract Syntax Tree</h4>
+                                    <p>Hierarchical tree node representation created by recursive descent parsing.</p>
+                                </div>
+                                <button class="btn btn-outline btn-sm" id="btnCopyAST">Copy JSON</button>
+                            </div>
+                            <pre class="code-preview" id="astPreview">// AST structure will appear here...</pre>
+                        </div>
+
+                        <!-- Pane 4: Symbol Table -->
+                        <div class="results-pane" id="pane-symbols">
+                            <div class="panel-header" style="border: none; padding-bottom: 0;">
+                                <div>
+                                    <h4 style="font-size: 14px; font-weight: 700;">Semantic Analysis: Symbol Table</h4>
+                                    <p>Variables validated against financial data dictionary and bound to runtime memory.</p>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table" id="symbolTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Identifier</th>
+                                            <th>Data Type</th>
+                                            <th>Scope</th>
+                                            <th>Current DB Value</th>
+                                            <th>Usage Count</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="6" class="empty-state">No symbol table entries yet.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Pane 5: Three Address Code -->
+                        <div class="results-pane" id="pane-tac">
+                            <div class="panel-header" style="border: none; padding-bottom: 0;">
+                                <div>
+                                    <h4 style="font-size: 14px; font-weight: 700;">Intermediate Code: Three Address Code (TAC)</h4>
+                                    <p>Guards action execution with conditional control flow (IF_FALSE GOTO).</p>
+                                </div>
+                            </div>
+                            <div class="tac-container" id="tacContainer">
+                                <div style="color: #64748b; font-style: italic;">TAC instructions will appear here...</div>
+                            </div>
+                        </div>
+
+                        <!-- Pane 6: Interactive Learn Mode -->
+                        <div class="results-pane" id="pane-learn">
+                            <div class="panel-header" style="border: none; padding-bottom: 0;">
+                                <div>
+                                    <h4 style="font-size: 14px; font-weight: 700;">Educational Breakdown (Learn Mode)</h4>
+                                    <p>Dynamic step-by-step beginner-friendly explanation of your compilation run.</p>
+                                </div>
+                            </div>
+                            <div id="learnContainer">
+                                <div class="empty-state">
+                                    <p>Compile a rule to view dynamic phase-by-phase explanations.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             TAB 3: INCOME & EXPENSES MANAGEMENT
+             ================================================================= -->
+        <div class="tab-pane" id="tab-income-expenses" style="display: none;">
+            <div class="grid-2">
+                <!-- Add Income -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>💵 Add Income Record</h2>
+                    </div>
+                    <form id="formAddIncome">
+                        <div class="form-group">
+                            <label>Income Source *</label>
+                            <input type="text" id="incSource" class="form-control" placeholder="e.g. Salary, Freelance Consulting, Rental" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Amount (PKR / Rs.) *</label>
+                                <input type="number" id="incAmount" class="form-control" placeholder="e.g. 120000" min="1" step="any" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Date Received *</label>
+                                <input type="date" id="incDate" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description / Notes</label>
+                            <input type="text" id="incDesc" class="form-control" placeholder="e.g. Fixed corporate monthly payout">
+                        </div>
+                        <button type="submit" class="btn btn-success" style="width: 100%;">
+                            + Add Income
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Add Expense -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>💳 Record New Expense</h2>
+                    </div>
+                    <form id="formAddExpense">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Category *</label>
+                                <select id="expCategory" class="form-control" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Housing">Housing / Rent</option>
+                                    <option value="Groceries">Groceries</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Utilities">Utilities</option>
+                                    <option value="Transportation">Transportation</option>
+                                    <option value="Healthcare">Healthcare</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Method</label>
+                                <select id="expPaymentMethod" class="form-control">
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="Credit Card">Credit Card</option>
+                                    <option value="Debit Card">Debit Card</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="Online Banking">Online Banking</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Amount (PKR / Rs.) *</label>
+                                <input type="number" id="expAmount" class="form-control" placeholder="e.g. 25000" min="1" step="any" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Date Incurred *</label>
+                                <input type="date" id="expDate" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description / Payee</label>
+                            <input type="text" id="expDesc" class="form-control" placeholder="e.g. Supermarket supplies & pantry restock">
+                        </div>
+                        <button type="submit" class="btn btn-danger" style="width: 100%;">
+                            - Record Expense
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Transactions Table -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>📋 Complete Financial Transaction Ledger</h2>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="text" id="filterTransactionSearch" class="form-control" placeholder="Search description, source..." style="width: 220px; padding: 6px 10px;">
+                        <select id="filterTransactionType" class="form-control" style="width: 130px; padding: 6px 10px;">
+                            <option value="ALL">All Types</option>
+                            <option value="INCOME">Income Only</option>
+                            <option value="EXPENSE">Expense Only</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="transactionsFullTable">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Category / Source</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Payment Method</th>
+                                <th>Description</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="7" class="empty-state">No transaction records available.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             TAB 4: BUDGET MANAGEMENT
+             ================================================================= -->
+        <div class="tab-pane" id="tab-budgets" style="display: none;">
+            <div class="grid-2">
+                <!-- Add Budget -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>🎯 Create Category Budget</h2>
+                    </div>
+                    <form id="formAddBudget">
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <input type="text" id="budCategory" class="form-control" placeholder="e.g. Shopping, Groceries, Housing" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Allocated Amount (PKR / Rs.) *</label>
+                                <input type="number" id="budAmount" class="form-control" placeholder="e.g. 20000" min="1" step="any" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Target Month (YYYY-MM) *</label>
+                                <input type="month" id="budMonth" class="form-control" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            + Set Budget Limit
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Information Card -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>💡 Budget Tracking Guide</h2>
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+                        Budgets define threshold limits for your expenses. When evaluating a budget rule such as:
+                    </p>
+                    <code style="display: block; background: var(--bg-subtle); padding: 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 13px; margin-bottom: 12px;">
+                        IF expense &gt; budget THEN alert "Budget Exceeded"
+                    </code>
+                    <p style="font-size: 13px; color: var(--text-secondary);">
+                        The compiler compares the sum of expenses for that category against the budget threshold and flags over-budget status inside the application.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Budgets List -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Active Budgets & Utilization</h2>
+                </div>
+                <div id="budgetsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+                    <div class="empty-state">No budgets configured yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             TAB 5: SAVINGS GOALS
+             ================================================================= -->
+        <div class="tab-pane" id="tab-savings" style="display: none;">
+            <div class="grid-2">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>💰 Create Savings Goal</h2>
+                    </div>
+                    <form id="formAddSavings">
+                        <div class="form-group">
+                            <label>Goal Name *</label>
+                            <input type="text" id="savName" class="form-control" placeholder="e.g. Emergency Fund, New Laptop, Hajj Fund" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Target Amount (Rs.) *</label>
+                                <input type="number" id="savTarget" class="form-control" placeholder="e.g. 200000" min="1" step="any" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Current Starting Amount (Rs.)</label>
+                                <input type="number" id="savCurrent" class="form-control" placeholder="e.g. 50000" min="0" step="any" value="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Deadline *</label>
+                            <input type="date" id="savDeadline" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-success" style="width: 100%;">
+                            + Create Savings Goal
+                        </button>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>💡 Savings Compiler DSL</h2>
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+                        Rules can evaluate savings targets using the <code>current</code> and <code>target</code> keywords:
+                    </p>
+                    <code style="display: block; background: var(--bg-subtle); padding: 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 13px; margin-bottom: 12px;">
+                        IF current &lt; target THEN alert "Savings Goal Not Reached"
+                    </code>
+                    <p style="font-size: 13px; color: var(--text-secondary);">
+                        Contribute directly to any goal to update current reserves and trigger goal completion states!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Savings Goals Grid -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Active Savings Targets</h2>
+                </div>
+                <div id="savingsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+                    <div class="empty-state">No savings goals recorded yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             TAB 6: DEBTS & RECURRING EXPENSES
+             ================================================================= -->
+        <div class="tab-pane" id="tab-debts" style="display: none;">
+            <div class="grid-2">
+                <!-- Add Debt -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>📑 Add Debt / Loan Entry</h2>
+                    </div>
+                    <form id="formAddDebt">
+                        <div class="form-group">
+                            <label>Debt / Loan Name *</label>
+                            <input type="text" id="debtName" class="form-control" placeholder="e.g. Student Education Loan, Car Lease" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Total Principal (Rs.) *</label>
+                                <input type="number" id="debtTotal" class="form-control" placeholder="e.g. 250000" min="1" step="any" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Remaining Balance (Rs.) *</label>
+                                <input type="number" id="debtRemaining" class="form-control" placeholder="e.g. 110000" min="0" step="any" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Interest Rate (%)</label>
+                                <input type="number" id="debtRate" class="form-control" placeholder="e.g. 7.5" min="0" step="any" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Monthly Payment (Rs.)</label>
+                                <input type="number" id="debtPayment" class="form-control" placeholder="e.g. 12000" min="0" step="any" value="0">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-warning" style="width: 100%;">
+                            + Record Debt Entry
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Add Recurring -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>🔄 Add Recurring Expense</h2>
+                    </div>
+                    <form id="formAddRecurring">
+                        <div class="form-group">
+                            <label>Subscription / Recurring Name *</label>
+                            <input type="text" id="recName" class="form-control" placeholder="e.g. High-Speed Fiber Internet, Cloud Storage" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Recurring Charge (Rs.) *</label>
+                                <input type="number" id="recAmount" class="form-control" placeholder="e.g. 3500" min="1" step="any" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Billing Frequency *</label>
+                                <select id="recFrequency" class="form-control" required>
+                                    <option value="Monthly">Monthly</option>
+                                    <option value="Weekly">Weekly</option>
+                                    <option value="Yearly">Yearly</option>
+                                    <option value="Daily">Daily</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Next Due Date *</label>
+                            <input type="date" id="recDate" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" style="width: 100%;">
+                            + Track Recurring Charge
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Debts Table -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Outstanding Debt Obligations</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="debtsTable">
+                        <thead>
+                            <tr>
+                                <th>Debt Name</th>
+                                <th>Total Principal</th>
+                                <th>Remaining Balance</th>
+                                <th>Payoff Progress</th>
+                                <th>Interest</th>
+                                <th>Monthly Pay</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="7" class="empty-state">No debt obligations recorded.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recurring Table -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Recurring Subscriptions & Services</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="recurringTable">
+                        <thead>
+                            <tr>
+                                <th>Service Name</th>
+                                <th>Amount</th>
+                                <th>Frequency</th>
+                                <th>Next Due Date</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="empty-state">No recurring expenses registered.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             TAB 7: IN-APP ALERT HISTORY
+             ================================================================= -->
+        <div class="tab-pane" id="tab-alerts" style="display: none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>🔔 In-App Financial Alert History</h2>
+                        <p>Complete execution audit log. (Strictly in-app: zero browser notification requests).</p>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="text" id="filterAlertSearch" class="form-control" placeholder="Search rule or message..." style="width: 220px; padding: 6px 10px;">
+                        <select id="filterAlertStatus" class="form-control" style="width: 150px; padding: 6px 10px;">
+                            <option value="ALL">All Statuses</option>
+                            <option value="TRIGGERED">Triggered Only</option>
+                            <option value="NOT_TRIGGERED">Not Triggered</option>
+                        </select>
+                        <button class="btn btn-outline btn-sm" id="btnClearAlertHistory">Clear History</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table" id="alertsHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Rule Name / Source</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                                <th>Message</th>
+                                <th>Snapshot Values</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6" class="empty-state">No rule evaluation history recorded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             TAB 8: LANGUAGE GUIDE & GRAMMAR SPECIFICATION
+             ================================================================= -->
+        <div class="tab-pane" id="tab-guide" style="display: none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>📖 Financial DSL Language Specification</h2>
+                        <p>Academic grammar, formal semantics, and syntax documentation for university demonstrations.</p>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <h3 style="font-size: 15px; margin-bottom: 8px;">1. Backus-Naur Form (BNF) Grammar</h3>
+                    <pre class="code-preview">
+&lt;Rule&gt;               ::= "IF" &lt;Expression&gt; "THEN" &lt;Action&gt;
+&lt;Expression&gt;         ::= &lt;LogicalOr&gt;
+&lt;LogicalOr&gt;          ::= &lt;LogicalAnd&gt; ( "OR" &lt;LogicalAnd&gt; )*
+&lt;LogicalAnd&gt;         ::= &lt;UnaryCondition&gt; ( "AND" &lt;UnaryCondition&gt; )*
+&lt;UnaryCondition&gt;     ::= "NOT" &lt;UnaryCondition&gt; | &lt;PrimaryCondition&gt;
+&lt;PrimaryCondition&gt;   ::= "(" &lt;Expression&gt; ")" | &lt;Comparison&gt;
+&lt;Comparison&gt;         ::= &lt;Operand&gt; &lt;RelationalOp&gt; &lt;Operand&gt;
+&lt;RelationalOp&gt;       ::= "&gt;" | "&lt;" | "&gt;=" | "&lt;=" | "==" | "!=" | "="
+&lt;Operand&gt;            ::= &lt;Identifier&gt; | &lt;Number&gt;
+&lt;Action&gt;             ::= &lt;Identifier&gt; &lt;StringLiteral&gt;
+                    </pre>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <h3 style="font-size: 15px; margin-bottom: 8px;">2. Supported Financial Variables</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Variable</th>
+                                    <th>Type</th>
+                                    <th>Definition</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>income</code></td>
+                                    <td>Currency</td>
+                                    <td>Total cumulative or monthly income</td>
+                                </tr>
+                                <tr>
+                                    <td><code>expense</code></td>
+                                    <td>Currency</td>
+                                    <td>Total cumulative or monthly expenditure</td>
+                                </tr>
+                                <tr>
+                                    <td><code>balance</code></td>
+                                    <td>Currency</td>
+                                    <td>Net disposable balance (<code>income - expense</code>)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>budget</code></td>
+                                    <td>Currency</td>
+                                    <td>Allocated category or global budget limit</td>
+                                </tr>
+                                <tr>
+                                    <td><code>current</code></td>
+                                    <td>Currency</td>
+                                    <td>Current balance in active savings goal</td>
+                                </tr>
+                                <tr>
+                                    <td><code>target</code></td>
+                                    <td>Currency</td>
+                                    <td>Target amount for active savings goal</td>
+                                </tr>
+                                <tr>
+                                    <td><code>recurring</code></td>
+                                    <td>Currency</td>
+                                    <td>Recurring expense amount</td>
+                                </tr>
+                                <tr>
+                                    <td><code>debt</code></td>
+                                    <td>Currency</td>
+                                    <td>Total outstanding debt balance</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div>
+                        <h3 style="font-size: 15px; margin-bottom: 8px;">3. Canonical Example Rules</h3>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <div style="background: var(--bg-subtle); padding: 12px; border-radius: 8px;">
+                                <strong>Basic Comparison:</strong>
+                                <code style="display: block; font-family: var(--font-mono); font-size: 12px; margin-top: 4px;">
+                                    IF balance &gt; 50000 THEN alert "Good Savings"
+                                </code>
+                            </div>
+                            <div style="background: var(--bg-subtle); padding: 12px; border-radius: 8px;">
+                                <strong>Variable-to-Variable Comparison:</strong>
+                                <code style="display: block; font-family: var(--font-mono); font-size: 12px; margin-top: 4px;">
+                                    IF expense &gt; budget THEN alert "Budget Exceeded"
+                                </code>
+                            </div>
+                            <div style="background: var(--bg-subtle); padding: 12px; border-radius: 8px;">
+                                <strong>Compound Logical Expression:</strong>
+                                <code style="display: block; font-family: var(--font-mono); font-size: 12px; margin-top: 4px;">
+                                    IF income &gt; 100000 AND balance &gt; 50000 THEN alert "Strong Financial Health"
+                                </code>
+                            </div>
+                            <div style="background: var(--bg-subtle); padding: 12px; border-radius: 8px;">
+                                <strong>Savings Threshold:</strong>
+                                <code style="display: block; font-family: var(--font-mono); font-size: 12px; margin-top: 4px;">
+                                    IF current &lt; target THEN alert "Savings Incomplete"
+                                </code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Generic Edit & Contribution Modal -->
+    <div class="modal-overlay" id="appModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="modalTitle">Edit Record</h3>
+                <button class="dismiss-btn" id="modalClose">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Injected dynamically -->
+            </div>
+            <div class="modal-footer" id="modalFooter">
+                <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+                <button class="btn btn-primary" id="modalSave">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- In-App Toast Container (STRICTLY IN-APP, NO BROWSER PERMISSIONS) -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+        <p><strong>Personal Finance Compiler</strong> • Compiler Design Academic Project</p>
+        <p>Powered by Lexical Analysis, Recursive Descent Parsing, Semantic Validation, Three Address Code Generation & Sandboxed Runtime Evaluation.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/js/app.js"></script>
+    <script src="/js/compiler.js"></script>
+</body>
+</html>
